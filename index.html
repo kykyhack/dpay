@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D-Pay</title>
+<style>
+  :root{
+    --red-900:#8f0f14;
+    --red-700:#b8161d;
+    --red-600:#d21e22;
+    --red-500:#e2302b;
+    --red-100:#fde6e5;
+    --red-50:#fdf1f0;
+    --green-500:#3aa65a;
+    --ink:#1a1a1a;
+    --ink-soft:#5c5c5c;
+    --line:#ececec;
+    --white:#ffffff;
+    --radius-lg:22px;
+    --radius-md:16px;
+    --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:var(--font);
+    background:#e9e9e9;
+    display:flex;
+    align-items:flex-start;
+    justify-content:center;
+    padding:40px 16px;
+    min-height:100vh;
+  }
+
+  .device{
+    width:390px;
+    max-width:100%;
+    background:var(--white);
+    border-radius:44px;
+    box-shadow:0 30px 60px rgba(0,0,0,0.25);
+    overflow:hidden;
+    position:relative;
+    border:10px solid #111;
+  }
+
+  .statusbar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:16px 24px 6px;
+    font-size:15px;
+    font-weight:700;
+    color:var(--ink);
+  }
+  .statusbar .icons{display:flex;gap:6px;align-items:center;font-size:13px;}
+
+  .screen{
+    display:none;
+    padding-bottom:100px;
+    min-height:780px;
+    animation:fadeIn .25s ease;
+  }
+  .screen.active{display:block;}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+
+  .switcher{
+    display:flex;
+    gap:8px;
+    margin:0 0 18px;
+    justify-content:center;
+  }
+  .switcher button{
+    font-family:var(--font);
+    font-size:13px;
+    font-weight:700;
+    padding:9px 16px;
+    border-radius:999px;
+    border:1px solid var(--line);
+    background:var(--white);
+    color:var(--ink-soft);
+    cursor:pointer;
+    transition:all .15s ease;
+  }
+  .switcher button.active{
+    background:var(--ink);
+    color:var(--white);
+    border-color:var(--ink);
+  }
+
+  .pay-hero{
+    background:linear-gradient(180deg,var(--red-600) 0%, var(--red-500) 55%, var(--red-500) 100%);
+    padding:6px 24px 34px;
+    color:var(--white);
+    border-radius:0 0 0 0;
+  }
+  .pay-hero .top-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin:10px 0 26px;
+  }
+  .brand{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-weight:800;
+    font-size:20px;
+    letter-spacing:.2px;
+  }
+  .brand .mark{
+    width:26px;height:26px;border-radius:8px;
+    background:var(--white);
+    color:var(--red-600);
+    display:flex;align-items:center;justify-content:center;
+    font-size:15px;font-weight:900;
+  }
+  .top-row .actions{display:flex;align-items:center;gap:10px;}
+  .bell{
+    width:34px;height:34px;border-radius:50%;
+    background:rgba(255,255,255,.18);
+    display:flex;align-items:center;justify-content:center;
+  }
+  .pill-cta{
+    background:rgba(255,255,255,.18);
+    border:1px solid rgba(255,255,255,.5);
+    color:var(--white);
+    font-size:12.5px;
+    font-weight:700;
+    padding:7px 14px;
+    border-radius:999px;
+  }
+
+  .balance-label{font-size:13.5px;opacity:.9;margin-bottom:4px;display:flex;align-items:center;gap:6px;}
+  .balance-amount{font-size:40px;font-weight:800;letter-spacing:-.5px;display:flex;align-items:center;gap:6px;}
+  .spotme{font-size:13px;opacity:.92;margin-top:8px;display:flex;align-items:center;gap:4px;}
+
+  .action-row{
+    display:flex;
+    justify-content:space-between;
+    padding:22px 20px 0;
+    margin-top:-2px;
+  }
+  .action-item{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:8px;
+    font-size:11.5px;
+    color:var(--ink);
+    font-weight:600;
+    width:66px;
+    text-align:center;
+  }
+  .action-item .icon-circle{
+    width:52px;height:52px;
+    border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .action-item.primary .icon-circle{
+    background:var(--white);
+    color:var(--red-600);
+    box-shadow:0 8px 18px rgba(0,0,0,.12);
+  }
+  .action-item.secondary .icon-circle{
+    background:rgba(255,255,255,.22);
+    color:var(--white);
+  }
+  .action-item.secondary{color:var(--white);}
+
+  .content-pad{padding:0 20px;}
+
+  .savings-card{
+    background:var(--white);
+    border-radius:var(--radius-lg);
+    padding:18px 20px;
+    box-shadow:0 10px 24px rgba(0,0,0,.10);
+    margin-top:-26px;
+    position:relative;
+    z-index:2;
+  }
+  .savings-card .label{font-size:13px;font-weight:700;color:var(--ink);margin-bottom:10px;}
+  .savings-card .amount{font-size:26px;font-weight:800;color:var(--red-600);}
+  .savings-card .apy{font-size:12.5px;color:var(--ink-soft);margin-top:2px;}
+
+  .promo-card{
+    margin-top:18px;
+    background:linear-gradient(120deg,var(--red-700), var(--red-500));
+    border-radius:var(--radius-lg);
+    padding:18px 20px;
+    color:var(--white);
+    position:relative;
+    overflow:hidden;
+  }
+  .promo-card .badge{
+    display:inline-block;
+    background:rgba(255,255,255,.2);
+    font-size:11px;
+    font-weight:700;
+    padding:4px 10px;
+    border-radius:999px;
+    margin-bottom:10px;
+  }
+  .promo-card h3{margin:0 0 12px;font-size:17px;line-height:1.3;font-weight:800;}
+  .promo-card .cta{font-size:13px;font-weight:800;color:var(--white);}
+  .promo-gift{
+    position:absolute;
+    right:14px;top:14px;
+    width:52px;height:52px;
+    background:var(--white);
+    border-radius:14px;
+    display:flex;align-items:center;justify-content:center;
+    color:var(--red-600);
+    font-size:22px;
+    transform:rotate(8deg);
+  }
+
+  .dots{display:flex;gap:6px;justify-content:center;margin:16px 0 6px;}
+  .dots span{width:6px;height:6px;border-radius:50%;background:var(--line);}
+  .dots span.on{background:var(--red-500);width:16px;border-radius:4px;}
+
+  .pret-header{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    padding:6px 20px 4px;
+  }
+  .back-btn{
+    width:34px;height:34px;
+    display:flex;align-items:center;justify-content:center;
+    font-size:20px;
+    color:var(--ink);
+  }
+
+  .pret-title-block{padding:14px 20px 0;}
+  .pret-title-block .eyebrow{
+    font-size:22px;font-weight:800;color:var(--red-600);margin:0 0 2px;
+  }
+  .pret-title-block h2{margin:0 0 14px;font-size:19px;font-weight:800;color:var(--ink);}
+
+  .avail-row{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    padding:0 20px;
+    margin-bottom:18px;
+  }
+  .avail-row .avail-text{max-width:220px;}
+  .avail-row .avail-label{font-size:13.5px;color:var(--ink-soft);margin-bottom:6px;}
+  .avail-row .avail-amount{font-size:38px;font-weight:800;color:var(--red-600);letter-spacing:-.5px;}
+  .wallet-illustration{
+    width:96px;height:96px;
+    flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;
+  }
+
+  .btn-primary{
+    display:block;
+    width:calc(100% - 40px);
+    margin:6px 20px 22px;
+    background:var(--red-600);
+    color:var(--white);
+    border:none;
+    padding:16px;
+    border-radius:16px;
+    font-size:15.5px;
+    font-weight:700;
+    font-family:var(--font);
+    box-shadow:0 10px 20px rgba(210,30,34,.25);
+  }
+
+  .info-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    background:var(--red-50);
+    margin:0 20px 22px;
+    padding:14px 16px;
+    border-radius:16px;
+  }
+  .info-row .left{display:flex;align-items:center;gap:12px;}
+  .info-row .ic{
+    width:40px;height:40px;border-radius:50%;
+    background:var(--red-100);
+    display:flex;align-items:center;justify-content:center;
+    color:var(--red-600);
+  }
+  .info-row .label{font-size:14px;font-weight:700;color:var(--ink);display:flex;align-items:center;gap:5px;}
+  .info-row .sub{font-size:13px;color:var(--ink-soft);margin-top:1px;}
+  .info-row .value{font-weight:800;color:var(--red-600);}
+  .chev{color:#c9c9c9;font-size:18px;}
+
+  .section-title{
+    font-size:16px;font-weight:800;color:var(--ink);
+    margin:0 0 12px;padding:0 20px;
+  }
+
+  .loan-card{
+    margin:0 20px 20px;
+    background:var(--white);
+    border:1px solid var(--line);
+    border-radius:18px;
+    padding:18px 18px 16px;
+  }
+  .loan-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:14px 10px;
+    margin-bottom:16px;
+  }
+  .loan-grid .k{font-size:12.5px;color:var(--ink-soft);margin-bottom:4px;}
+  .loan-grid .v{font-size:19px;font-weight:800;color:var(--ink);}
+  .loan-grid .v.red{color:var(--red-600);}
+
+  .progress-label{
+    display:flex;justify-content:space-between;
+    font-size:12.5px;font-weight:700;margin-bottom:8px;
+  }
+  .progress-label .paid-pct{color:var(--red-600);}
+  .progress-track{
+    height:8px;background:var(--line);border-radius:999px;overflow:hidden;
+  }
+  .progress-fill{height:100%;background:var(--red-600);border-radius:999px;}
+
+  .due-list{margin:0 20px 20px;}
+  .due-item{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:14px 0;
+    border-bottom:1px solid var(--line);
+  }
+  .due-item .left{display:flex;align-items:center;gap:14px;}
+  .radio{
+    width:20px;height:20px;border-radius:50%;
+    border:2px solid var(--red-500);
+    flex-shrink:0;
+  }
+  .radio.filled{background:var(--red-500);}
+  .radio.empty{background:var(--white);border-color:#d8d8d8;}
+  .due-item .date{font-size:14.5px;font-weight:700;color:var(--ink);}
+  .due-item .type{font-size:12.5px;color:var(--ink-soft);margin-top:1px;}
+  .due-item .amt{font-size:14.5px;font-weight:800;color:var(--ink);}
+  .see-more{
+    display:flex;align-items:center;gap:10px;
+    padding:14px 0;font-size:14px;color:var(--ink-soft);font-weight:600;
+  }
+
+  .btn-ghost{
+    display:block;width:calc(100% - 40px);
+    margin:4px 20px 22px;
+    background:var(--red-50);
+    color:var(--red-600);
+    border:none;
+    padding:15px;
+    border-radius:16px;
+    font-size:14.5px;
+    font-weight:700;
+    font-family:var(--font);
+  }
+
+  .activity-item{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:12px 20px;
+  }
+  .activity-item .left{display:flex;align-items:center;gap:12px;}
+  .activity-item .ic{
+    width:38px;height:38px;border-radius:50%;
+    background:#e7f6ec;color:var(--green-500);
+    display:flex;align-items:center;justify-content:center;
+  }
+  .activity-item .date{font-size:14px;font-weight:700;color:var(--ink);}
+  .activity-item .sub{font-size:12.5px;color:var(--ink-soft);margin-top:1px;}
+  .activity-item .val{font-weight:800;color:var(--green-500);}
+
+  .tabbar{
+    position:absolute;
+    left:0;right:0;bottom:0;
+    background:var(--white);
+    border-top:1px solid var(--line);
+    display:flex;
+    justify-content:space-around;
+    align-items:center;
+    padding:10px 6px 22px;
+  }
+  .tabbar .tab{
+    display:flex;flex-direction:column;align-items:center;gap:4px;
+    font-size:11px;font-weight:600;color:#9a9a9a;
+    width:60px;
+  }
+  .tabbar .tab.active{color:var(--red-600);}
+  .tabbar .tab.center{
+    margin-top:-30px;
+  }
+  .tabbar .tab.center .icon-circle{
+    width:52px;height:52px;border-radius:50%;
+    background:var(--red-600);
+    display:flex;align-items:center;justify-content:center;
+    color:var(--white);
+    box-shadow:0 10px 18px rgba(210,30,34,.35);
+    border:5px solid var(--white);
+  }
+  .tabbar .tab .icon-circle.plain{
+    width:52px;height:52px;
+    display:flex;align-items:center;justify-content:center;
+  }
+</style>
+</head>
+<body>
+
+<div class="device">
+  <div class="statusbar">
+    <span>12:47</span>
+    <span class="icons">
+      <svg width="18" height="12" viewBox="0 0 18 12" fill="none"><rect x="0" y="8" width="3" height="4" fill="#1a1a1a"/><rect x="5" y="5" width="3" height="7" fill="#1a1a1a"/><rect x="10" y="2" width="3" height="10" fill="#1a1a1a"/><rect x="15" y="0" width="3" height="12" fill="#1a1a1a"/></svg>
+      5G
+      <svg width="24" height="12" viewBox="0 0 24 12" fill="none"><rect x="0.5" y="0.5" width="20" height="11" rx="2.5" stroke="#1a1a1a"/><rect x="2" y="2" width="13" height="8" rx="1" fill="#1a1a1a"/><rect x="22" y="4" width="1.5" height="4" fill="#1a1a1a"/></svg>
+    </span>
+  </div>
+
+  <div class="switcher">
+    <button id="btn-pay" class="active" onclick="showScreen('pay')">D-Pay</button>
+    <button id="btn-pret" onclick="showScreen('pret')">D-prêt</button>
+  </div>
+
+  <div id="screen-pay" class="screen active">
+    <div class="pay-hero">
+      <div class="top-row">
+        <div class="brand"><span class="mark">D</span>-pay</div>
+        <div class="actions">
+          <div class="bell">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          </div>
+          <div class="pill-cta">Gagne $100</div>
+        </div>
+      </div>
+
+      <div class="balance-label">Disponible</div>
+      <div class="balance-amount">$247.72
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"><path d="M9 18l6-6-6-6"/></svg>
+      </div>
+      <div class="spotme">$20.00 SpotMe
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"><path d="M9 18l6-6-6-6"/></svg>
+      </div>
+
+      <div class="action-row">
+        <div class="action-item primary">
+          <div class="icon-circle">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+          </div>
+          Ajouter de l'argent
+        </div>
+        <div class="action-item secondary">
+          <div class="icon-circle">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+          </div>
+          Dépôt direct
+        </div>
+        <div class="action-item secondary">
+          <div class="icon-circle">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="15" height="12" rx="2"/><rect x="6" y="3" width="15" height="12" rx="2"/></svg>
+          </div>
+          Cartes
+        </div>
+        <div class="action-item secondary">
+          <div class="icon-circle">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V9l7-5 7 5v12M9 21v-6h6v6"/></svg>
+          </div>
+          Compte
+        </div>
+      </div>
+    </div>
+
+    <div class="content-pad">
+      <div class="savings-card">
+        <div class="label">Épargne</div>
+        <div class="amount">$5.16</div>
+        <div class="apy">2.75% APY</div>
+      </div>
+
+      <div class="promo-card">
+        <div class="promo-gift">🎁</div>
+        <div class="badge">Bientôt terminé</div>
+        <h3>Obtenez un bonus de $100 avec un dépôt direct de $200+*</h3>
+        <div class="cta">Activer l'offre →</div>
+      </div>
+
+      <div class="dots">
+        <span class="on"></span><span></span><span></span><span></span><span></span><span></span><span></span>
+      </div>
+    </div>
+  </div>
+
+  <div id="screen-pret" class="screen">
+    <div class="pret-header">
+      <div class="back-btn" onclick="showScreen('pay')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1a1a1a" stroke-width="2.5"><path d="M15 18l-6-6 6-6"/></svg>
+      </div>
+    </div>
+
+    <div class="pret-title-block">
+      <div class="eyebrow">D-prêt</div>
+      <h2>Mon prêt</h2>
+    </div>
+
+    <div class="avail-row">
+      <div class="avail-text">
+        <div class="avail-label">Montant disponible à emprunter</div>
+        <div class="avail-amount">$0.00</div>
+      </div>
+      <div class="wallet-illustration">
+        <svg width="80" height="80" viewBox="0 0 80 80" fill="none">
+          <rect x="10" y="26" width="52" height="38" rx="8" fill="#d21e22"/>
+          <rect x="10" y="26" width="52" height="14" rx="7" fill="#b8161d"/>
+          <circle cx="54" cy="47" r="5" fill="#fff"/>
+          <rect x="28" y="14" width="34" height="20" rx="3" fill="#3aa65a" transform="rotate(-8 28 14)"/>
+          <rect x="30" y="10" width="34" height="20" rx="3" fill="#4fbf6f" transform="rotate(4 30 10)"/>
+          <text x="47" y="24" font-size="10" fill="#fff" font-family="Arial" font-weight="bold" transform="rotate(4 30 10)">$</text>
+        </svg>
+      </div>
+    </div>
+
+    <button class="btn-primary">Demander un prêt</button>
+
+    <div class="info-row">
+      <div class="left">
+        <div class="ic">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+        </div>
+        <div>
+          <div class="label">Limite de prêt</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span class="value">$350</span>
+        <span style="color:var(--ink-soft);font-size:13px;">de limite totale</span>
+        <span class="chev">›</span>
+      </div>
+    </div>
+
+    <div class="section-title">Mon prêt en cours</div>
+    <div class="loan-card">
+      <div class="loan-grid">
+        <div>
+          <div class="k">Montant emprunté</div>
+          <div class="v red">$200.00</div>
+        </div>
+        <div>
+          <div class="k">Date de début</div>
+          <div class="v" style="font-size:15px;">21 Juil 2025</div>
+        </div>
+        <div>
+          <div class="k">Montant restant</div>
+          <div class="v red">$183.75</div>
+        </div>
+        <div>
+          <div class="k">Prochaine échéance</div>
+          <div class="v" style="font-size:15px;">7 Août 2025</div>
+        </div>
+      </div>
+      <div class="progress-label">
+        <span class="paid-pct">16% remboursé</span>
+        <span>$33.25 payé</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" style="width:16%;"></div></div>
+    </div>
+
+    <div class="section-title">Prochaines échéances</div>
+    <div class="due-list">
+      <div class="due-item">
+        <div class="left">
+          <div class="radio filled"></div>
+          <div>
+            <div class="date">Ven, 7 Août</div>
+            <div class="type">Échéance</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="amt">$183.75</span><span class="chev">›</span>
+        </div>
+      </div>
+      <div class="due-item">
+        <div class="left">
+          <div class="radio empty"></div>
+          <div>
+            <div class="date">Ven, 21 Août</div>
+            <div class="type">Échéance</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="amt">$183.75</span><span class="chev">›</span>
+        </div>
+      </div>
+      <div class="see-more">
+        <span class="radio empty" style="border:none;display:flex;align-items:center;justify-content:center;color:#9a9a9a;">⋮</span>
+        Voir 2 de plus
+        <span style="margin-left:auto;color:#9a9a9a;">⌄</span>
+      </div>
+    </div>
+
+    <button class="btn-ghost">Rembourser plus tôt</button>
+
+    <div class="section-title">Activités récentes</div>
+    <div class="activity-item">
+      <div class="left">
+        <div class="ic">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M23 4v6h-6"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+        </div>
+        <div>
+          <div class="date">21 Juil 2025</div>
+          <div class="sub">Prêt accordé</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span class="val">+ $200.00</span><span class="chev">›</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="tabbar" id="tabbar-pay">
+    <div class="tab active" onclick="showScreen('pay')">
+      <div class="icon-circle plain">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12l9-9 9 9"/><path d="M5 10v10h14V10"/></svg>
+      </div>
+      Accueil
+    </div>
+    <div class="tab">
+      <div class="icon-circle plain">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 7h13l-3-3"/><path d="M20 7l-3 3"/><path d="M17 17H4l3-3"/><path d="M4 17l3 3"/></svg>
+      </div>
+      Transférer
+    </div>
+    <div class="tab">
+      <div class="icon-circle plain">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="9" r="3"/><path d="M2 20c0-3.3 2.7-5 6-5s6 1.7 6 5"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 15.3c2.6.3 4.5 1.8 4.5 4.7"/></svg>
+      </div>
+      Payer
+    </div>
+    <div class="tab" onclick="showScreen('pret')">
+      <div class="icon-circle plain">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l2.6 6.6L21 11l-6.4 2.4L12 20l-2.6-6.6L3 11l6.4-2.4z"/></svg>
+      </div>
+      Offres
+    </div>
+    <div class="tab">
+      <div class="icon-circle plain">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
+      </div>
+      Profil
+    </div>
+  </div>
+
+  <div class="tabbar" id="tabbar-pret" style="display:none;">
+    <div class="tab" onclick="showScreen('pay')">
+      <div class="icon-circle plain">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12l9-9 9 9"/><path d="M5 10v10h14V10"/></svg>
+      </div>
+      Accueil
+    </div>
+    <div class="tab active" onclick="showScreen('pret')">
+      <div class="icon-circle plain">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" stroke="none"><rect x="2" y="7" width="20" height="12" rx="2.5"/></svg>
+      </div>
+      Prêt
+    </div>
+    <div class="tab center">
+      <div class="icon-circle">
+        <span style="font-weight:900;font-size:20px;">D</span>
+      </div>
+    </div>
+    <div class="tab">
+      <div class="icon-circle plain">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M2 11h20"/></svg>
+      </div>
+      Paiements
+    </div>
+    <div class="tab">
+      <div class="icon-circle plain">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
+      </div>
+      Profil
+    </div>
+  </div>
+</div>
+
+<script>
+function showScreen(name){
+  document.getElementById('screen-pay').classList.toggle('active', name==='pay');
+  document.getElementById('screen-pret').classList.toggle('active', name==='pret');
+  document.getElementById('btn-pay').classList.toggle('active', name==='pay');
+  document.getElementById('btn-pret').classList.toggle('active', name==='pret');
+  document.getElementById('tabbar-pay').style.display = name==='pay' ? 'flex' : 'none';
+  document.getElementById('tabbar-pret').style.display = name==='pret' ? 'flex' : 'none';
+}
+</script>
+
+</body>
+</html>
